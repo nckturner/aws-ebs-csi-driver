@@ -53,7 +53,7 @@ var _ = Describe("[ebs-csi-e2e] [single-az] Dynamic Provisioning", func() {
 	BeforeEach(func() {
 		cs = f.ClientSet
 		ns = f.Namespace
-		ebsDriver = driver.InitEbsCSIDriver()
+		ebsDriver = driver.InitEbsCSIDriver("kubernetes.io/aws-ebs")
 	})
 
 	for _, t := range volumeTypes {
@@ -710,7 +710,7 @@ var _ = Describe("[ebs-csi-e2e] [single-az] Snapshot", func() {
 			Fail(fmt.Sprintf("could not get rest clientset: %v", err))
 		}
 		ns = f.Namespace
-		ebsDriver = driver.InitEbsCSIDriver()
+		ebsDriver = driver.InitEbsCSIDriver("kubernetes.io/aws-ebs")
 	})
 
 	It("should create a pod, write and read to it, take a volume snapshot, and create another pod from the snapshot", func() {
@@ -769,7 +769,7 @@ var _ = Describe("[ebs-csi-e2e] [multi-az] Dynamic Provisioning", func() {
 	BeforeEach(func() {
 		cs = f.ClientSet
 		ns = f.Namespace
-		ebsDriver = driver.InitEbsCSIDriver()
+		ebsDriver = driver.InitEbsCSIDriver("kubernetes.io/aws-ebs")
 	})
 
 	It("should allow for topology aware volume scheduling", func() {

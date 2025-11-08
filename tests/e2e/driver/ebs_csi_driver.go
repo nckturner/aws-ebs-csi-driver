@@ -35,9 +35,14 @@ type ebsCSIDriver struct {
 }
 
 // InitEbsCSIDriver returns ebsCSIDriver that implements DynamicPVTestDriver interface
-func InitEbsCSIDriver() PVTestDriver {
+// If customProvisionerName is provided, it will be used instead of the default driver name
+func InitEbsCSIDriver(customProvisionerName ...string) PVTestDriver {
+	driverName := ebscsidriver.DriverName
+	if len(customProvisionerName) > 0 && customProvisionerName[0] != "" {
+		driverName = customProvisionerName[0]
+	}
 	return &ebsCSIDriver{
-		driverName: ebscsidriver.DriverName,
+		driverName: driverName,
 	}
 }
 
