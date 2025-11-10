@@ -39,8 +39,10 @@ import (
 	ebscsidriver "github.com/kubernetes-sigs/aws-ebs-csi-driver/pkg/driver"
 )
 
-const testTagNamePrefix = "testTag"
-const testTagValue = "3.1415926"
+const (
+	testTagNamePrefix = "testTag"
+	testTagValue      = "3.1415926"
+)
 
 // generateTagName appends a random uuid to tag name to prevent clashes on parallel e2e test runs on shared cluster
 func generateTagName() string {
@@ -79,7 +81,7 @@ var _ = Describe("[ebs-csi-e2e] [single-az] [requires-aws-api] Dynamic Provision
 			Fail(fmt.Sprintf("could not get rest clientset: %v", err))
 		}
 		ns = f.Namespace
-		ebsDriver = driver.InitEbsCSIDriver()
+		ebsDriver = driver.InitEbsCSIDriver("kubernetes.io/aws-ebs")
 	})
 
 	// Tests that require that the e2e runner has access to the AWS API
