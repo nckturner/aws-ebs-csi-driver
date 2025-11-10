@@ -185,8 +185,8 @@ func (t *TestVolumeSnapshotClass) UpdateStaticVolumeSnapshotContent(volumeSnapsh
 	volumeSnapshotContent.Spec.VolumeSnapshotRef.Name = volumeSnapshot.Name
 	_, err := snapshotclientset.New(t.client).SnapshotV1().VolumeSnapshotContents().Update(context.Background(), volumeSnapshotContent, metav1.UpdateOptions{})
 	framework.ExpectNoError(err)
-
 }
+
 func (t *TestVolumeSnapshotClass) ReadyToUse(snapshot *volumesnapshotv1.VolumeSnapshot) {
 	By("waiting for VolumeSnapshot to be ready to use - " + snapshot.Name)
 	err := wait.PollUntilContextTimeout(context.Background(), 15*time.Second, 5*time.Minute, false, func(ctx context.Context) (bool, error) {
@@ -473,7 +473,13 @@ func (t *TestPersistentVolumeClaim) DeleteBoundPersistentVolume() {
 }
 
 func (t *TestPersistentVolumeClaim) DeleteBackingVolume(cloud awscloud.Cloud) {
-	volumeID := t.persistentVolume.Spec.CSI.VolumeHandle
+	fmt.Printf("Deleting EBS volume %q...", t.persistentVolume.Name)
+	var volumeID string
+	if t.persistentVolume.Spec.CSI == nil {
+		volumeID = t.persistentVolume.Spec.AWSElasticBlockStore.VolumeID
+	} else {
+		volumeID = t.persistentVolume.Spec.CSI.VolumeHandle
+	}
 	By(fmt.Sprintf("deleting EBS volume %q", volumeID))
 	ok, err := cloud.DeleteDisk(context.Background(), volumeID)
 	if err != nil || !ok {

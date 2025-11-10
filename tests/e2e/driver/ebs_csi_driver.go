@@ -16,6 +16,7 @@ package driver
 
 import (
 	"fmt"
+	"strings"
 
 	volumesnapshotv1 "github.com/kubernetes-csi/external-snapshotter/client/v4/apis/volumesnapshot/v1"
 	ebscsidriver "github.com/kubernetes-sigs/aws-ebs-csi-driver/pkg/driver"
@@ -48,7 +49,9 @@ func InitEbsCSIDriver(customProvisionerName ...string) PVTestDriver {
 
 func (d *ebsCSIDriver) GetDynamicProvisionStorageClass(parameters map[string]string, mountOptions []string, reclaimPolicy *v1.PersistentVolumeReclaimPolicy, volumeExpansion *bool, bindingMode *storagev1.VolumeBindingMode, allowedTopologyValues []string, namespace string) *storagev1.StorageClass {
 	provisioner := d.driverName
-	generateName := fmt.Sprintf("%s-%s-dynamic-sc-", namespace, provisioner)
+	// Sanitize provisioner name for use in resource names (replace invalid characters with hyphens)
+	sanitizedProvisioner := strings.ReplaceAll(strings.ReplaceAll(provisioner, "/", "-"), ".", "-")
+	generateName := fmt.Sprintf("%s-%s-dynamic-sc-", namespace, sanitizedProvisioner)
 	allowedTopologies := []v1.TopologySelectorTerm{}
 
 	if len(allowedTopologyValues) > 0 {
@@ -69,13 +72,17 @@ func (d *ebsCSIDriver) GetDynamicProvisionStorageClass(parameters map[string]str
 
 func (d *ebsCSIDriver) GetVolumeSnapshotClass(namespace string, parameters map[string]string) *volumesnapshotv1.VolumeSnapshotClass {
 	provisioner := d.driverName
-	generateName := fmt.Sprintf("%s-%s-dynamic-sc-", namespace, provisioner)
+	// Sanitize provisioner name for use in resource names (replace invalid characters with hyphens)
+	sanitizedProvisioner := strings.ReplaceAll(strings.ReplaceAll(provisioner, "/", "-"), ".", "-")
+	generateName := fmt.Sprintf("%s-%s-dynamic-sc-", namespace, sanitizedProvisioner)
 	return getVolumeSnapshotClass(generateName, provisioner, parameters)
 }
 
 func (d *ebsCSIDriver) GetPersistentVolume(volumeID string, fsType string, size string, reclaimPolicy *v1.PersistentVolumeReclaimPolicy, namespace string, accessMode v1.PersistentVolumeAccessMode, volumeMode v1.PersistentVolumeMode) *v1.PersistentVolume {
 	provisioner := d.driverName
-	generateName := fmt.Sprintf("%s-%s-preprovsioned-pv-", namespace, provisioner)
+	// Sanitize provisioner name for use in resource names (replace invalid characters with hyphens)
+	sanitizedProvisioner := strings.ReplaceAll(strings.ReplaceAll(provisioner, "/", "-"), ".", "-")
+	generateName := fmt.Sprintf("%s-%s-preprovsioned-pv-", namespace, sanitizedProvisioner)
 	// Default to Retain ReclaimPolicy for pre-provisioned volumes
 	pvReclaimPolicy := v1.PersistentVolumeReclaimRetain
 	if reclaimPolicy != nil {

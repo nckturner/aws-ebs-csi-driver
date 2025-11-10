@@ -15,10 +15,13 @@ limitations under the License.
 package testsuites
 
 import (
+	"fmt"
+
 	"github.com/kubernetes-sigs/aws-ebs-csi-driver/pkg/cloud"
 	"github.com/kubernetes-sigs/aws-ebs-csi-driver/tests/e2e/driver"
 
-	"k8s.io/api/core/v1"
+	v1 "k8s.io/api/core/v1"
+
 	clientset "k8s.io/client-go/kubernetes"
 )
 
@@ -41,6 +44,7 @@ func (t *DynamicallyProvisionedReclaimPolicyTest) Run(client clientset.Interface
 		if tpvc.ReclaimPolicy() == v1.PersistentVolumeReclaimRetain {
 			tpvc.WaitForPersistentVolumePhase(v1.VolumeReleased)
 			tpvc.DeleteBoundPersistentVolume()
+			fmt.Printf("Start deleting EBS volume %q...\n", tpvc.persistentVolume.Name)
 			tpvc.DeleteBackingVolume(t.Cloud)
 		}
 	}
